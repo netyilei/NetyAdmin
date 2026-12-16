@@ -1,0 +1,58 @@
+name: configcenter
+kind: platform-service
+version: 1.0.0
+api_version: 1
+contract_version: "2026-11-17"
+min_kernel_version: 2.0.0
+owner: platform-team
+data_classification: internal             # 动态配置值（Secrets 不入表—— env-only 分层）
+slo:
+  latency_p99_ms: 10                      # 内存快照读
+  availability: 0.999
+depends_on: []                            # DB 为 kernel 设施（AttachDB 延迟注入）
+optional_depends_on: []
+optional_features: {}
+ports:
+  - name: configcenter.Provider
+    methods:
+      - name: Get
+        idempotent: true
+        timeout: 10ms
+        retryable: true
+        max_retries: 2
+      - name: All
+        idempotent: true
+        timeout: 50ms
+        retryable: true
+        max_retries: 2
+  - name: configcenter.Watcher
+    methods:
+      - name: OnChange
+        idempotent: false
+        timeout: 10ms
+        retryable: false
+      - name: Snapshot
+        idempotent: true
+        timeout: 10ms
+        retryable: true
+        max_retries: 2
+      - name: Loaded
+        idempotent: true
+        timeout: 5ms
+        retryable: false
+events:
+  publishes:
+    - platform.config.changed             # 管理面写路径变更后广播 reload
+  subscribes:
+    - platform.config.changed
+jobs:
+  - name: configcenter.snapshot.reconcile   # 5min 周期对账盲 Reload watcher 快照（Broadcast 域 at-most-once 兜底）
+    trigger: interval
+tables: [sys_configs, config_history]
+config_section: configcenter
+scaling:
+  mode: stateless                         # 快照各节点独立；Bus 广播 reload
+  requires: []
+deployment:
+  colocate_with: any
+  expose_internal_rpc: false
