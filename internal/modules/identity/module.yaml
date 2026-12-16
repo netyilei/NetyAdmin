@@ -1,0 +1,43 @@
+name: identity
+kind: platform-service
+version: 1.0.0
+api_version: 1
+contract_version: "2026-11-17"
+min_kernel_version: 2.0.0
+owner: platform-team
+data_classification: confidential      # 管理员账户（password_hash/token_version）
+slo:
+  latency_p99_ms: 100
+  availability: 0.999
+depends_on: []                          # DB/session 均为 kernel 设施（AttachDB 延迟注入）
+optional_depends_on: []
+optional_features: {}
+ports:
+  - name: identity.Service
+    methods:
+      - name: Profile                     # 按 adminID 取资料（api.Identity 端口）
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+      - name: ListAdmins
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+events:
+  publishes:
+    - domain.identity.login.audit       # 登录审计事件（ 事件链——audit 模块 subscriber 消费落库）
+    - domain.identity.token.revoked     # token 全作废事件（ 事件化——改密/重置/禁用 TokenVersion bump 后发布）
+  subscribes: []
+jobs:
+  - name: identity.token_revocations.cleanup
+    trigger: interval                   # 24h 周期（spec 细节在 application 代码， scheduler 消费）
+tables: [admins, admin_token_revocations, admin_sessions, admin_refresh_tokens]
+config_section: identity
+scaling:
+  mode: stateless                       # 会话/token 面外置（Redis+DB）；无本地状态
+  requires: []
+deployment:
+  colocate_with: any
+  expose_internal_rpc: false
