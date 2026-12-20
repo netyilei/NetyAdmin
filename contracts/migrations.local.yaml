@@ -1,0 +1,17 @@
+# 下游迁移号段登记样例（规则见 docs/rules/migrations.md「下游规则」）。
+# 下游项目占一个首位数字（例如项目 2）；模块从 1 编号。
+# 基座 contracts/migrations.yaml 不修改；本文件由下游按以下格式登记（替换 yourmod）：
+#
+# projects:
+#   - project: 2
+#     modules:
+#       yourmod:
+#         module_seq: 1
+#         schema: "21000-21299"
+#         structure: "21400-21599"
+#         seed: "21600-21799"
+#         test_seed: "21800-21899"
+
+version: 1
+
+projects: []

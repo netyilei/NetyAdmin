@@ -1,0 +1,53 @@
+allowBuilds:
+  '@parcel/watcher': true
+  es5-ext: true
+  esbuild: true
+  vue-demi: true
+
+# 传递依赖安全升级（pnpm v10+ 的 overrides 唯一位置；package.json pnpm 字段不再读取）。
+# 发布门禁（供应链整改）：form-data critical 4.0.6+；
+# lodash/lodash-es 代码注入 4.18.1+；nanoid/source-map-js 事件循环 DoS 补丁版；
+# handlebars critical（standard-version 变更日志链，仅 dev）4.7.10+。
+minimumReleaseAgeExclude:
+  - '@tiptap/core@3.35.3'
+  - '@tiptap/extension-blockquote@3.35.3'
+  - '@tiptap/extension-bold@3.35.3'
+  - '@tiptap/extension-bubble-menu@3.35.3'
+  - '@tiptap/extension-bullet-list@3.35.3'
+  - '@tiptap/extension-code-block@3.35.3'
+  - '@tiptap/extension-code@3.35.3'
+  - '@tiptap/extension-color@3.35.3'
+  - '@tiptap/extension-document@3.35.3'
+  - '@tiptap/extension-dropcursor@3.35.3'
+  - '@tiptap/extension-floating-menu@3.35.3'
+  - '@tiptap/extension-gapcursor@3.35.3'
+  - '@tiptap/extension-hard-break@3.35.3'
+  - '@tiptap/extension-heading@3.35.3'
+  - '@tiptap/extension-horizontal-rule@3.35.3'
+  - '@tiptap/extension-image@3.35.3'
+  - '@tiptap/extension-italic@3.35.3'
+  - '@tiptap/extension-link@3.35.3'
+  - '@tiptap/extension-list-item@3.35.3'
+  - '@tiptap/extension-list-keymap@3.35.3'
+  - '@tiptap/extension-list@3.35.3'
+  - '@tiptap/extension-ordered-list@3.35.3'
+  - '@tiptap/extension-paragraph@3.35.3'
+  - '@tiptap/extension-placeholder@3.35.3'
+  - '@tiptap/extension-strike@3.35.3'
+  - '@tiptap/extension-text-align@3.35.3'
+  - '@tiptap/extension-text-style@3.35.3'
+  - '@tiptap/extension-text@3.35.3'
+  - '@tiptap/extension-underline@3.35.3'
+  - '@tiptap/extensions@3.35.3'
+  - '@tiptap/pm@3.35.3'
+  - '@tiptap/starter-kit@3.35.3'
+  - '@tiptap/vue-3@3.35.3'
+
+overrides:
+  form-data@<4.0.6: 4.0.6
+  handlebars@<4.7.10: 4.7.10
+  lodash@<4.18.1: 4.18.1
+  lodash-es@<4.18.1: 4.18.1
+  nanoid@<3.3.18: 3.3.18
+  qs@<6.16.1: 6.17.1
+  source-map-js: 1.2.4

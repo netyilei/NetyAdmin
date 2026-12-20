@@ -1,0 +1,53 @@
+name: content
+kind: business               # platform-service | business | edge
+version: 0.1.0
+api_version: 1
+contract_version: "2026-12-19"     # 契约快照（生成日）
+min_kernel_version: 2.0.0
+owner: platform-team
+data_classification: internal    # public | internal | confidential | pii
+slo:                             # docs/rules/slo.md；数值可按模块收紧
+  latency_p99_ms: 150
+  availability: 0.999            # 取值 0-1（与基座模块同口径；99.9% 写作 0.999）
+depends_on: [identity, storage]  # 发布人名称（identity.Service）/ 图片上传（storage.UploadService）
+optional_depends_on: []          # 未启用时用 no-op 适配器
+optional_features: {}            # 特性级开关仅限同生命周期子功能
+ports: []                        # 下游填写：端口与方法元数据 idempotent/timeout/retry（架构 §25.5）
+events:
+  publishes: []                  # 下游填写：domain.content.<aggregate>.<action>
+  subscribes: []
+jobs: []
+tables: [content_categories, content_articles]  # 本模块独占表；号段 contracts/migrations.yaml（400-419）
+soft_delete: [content_articles]                  # 软删表（deleted_at；默认查询自动过滤，回收站显式查询）
+config_section: content
+scaling:
+  mode: stateless                # stateless | leader | sharded | stateful（AGENTS §3）
+  requires: []                   # 部署期依赖的基础设施（如 object_store）
+state:
+  cache:
+    entities:
+      - name: content.category_tree
+        class: shared            # L2 Redis（多机共享）+ DB；不占 L1
+        key: content.category_tree
+        ttl: 60s
+        consistency: event       # generation 失效（跨节点 ≤1s 收敛）
+        invalidation: generation
+        classification: public
+      - name: content.article_list
+        class: shared
+        key: content.article_list
+        ttl: 60s
+        consistency: event
+        invalidation: generation
+        classification: public
+      - name: content.article_detail
+        class: shared
+        key: content.article_detail
+        ttl: 60s
+        negative_ttl: 30s
+        consistency: event
+        invalidation: generation
+        classification: public
+deployment:
+  colocate_with: any
+  expose_internal_rpc: false

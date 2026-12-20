@@ -1,0 +1,60 @@
+name: users
+kind: business
+version: 2.0.0
+api_version: 1
+owner: platform-team
+depends_on: []
+ports:
+  - name: users.Service
+    methods:
+      - name: Register
+        idempotent: false
+        timeout: 2s
+        retryable: false
+      - name: Login
+        idempotent: false
+        timeout: 2s
+        retryable: false
+      - name: Profile
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+      - name: GetUser
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+      - name: ListUsers
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 2
+  - name: users.Users
+    methods:
+      - name: Profile
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+      - name: Get
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+      - name: TokenVersion
+        idempotent: true
+        timeout: 1s
+        retryable: true
+        max_retries: 2
+events:
+  publishes: []                         # users 无领域事件发布（登录审计=identity 域）
+  subscribes: []
+jobs: []
+tables: [users]
+config_section: users
+scaling:
+  mode: stateless
+slo:
+  availability: 0.999
+  latency_p99_ms: 50

@@ -1,0 +1,41 @@
+name: storage
+kind: platform-service
+version: 2.0.0
+api_version: 1
+owner: platform-team
+depends_on: []
+ports:
+  - name: storage.UploadService
+    methods:
+      - name: Credentials
+        idempotent: false
+        timeout: 2s
+        retryable: false
+      - name: Complete
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 2
+      - name: Put
+        idempotent: false
+        timeout: 5s
+        retryable: false
+  - name: storage.DownloadService
+    methods:
+      - name: URL
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 2
+events:
+  publishes: [domain.storage.config.changed]   # 存储配置变更（跨节点驱动缓存失效；TTL 兜底）
+  subscribes: [domain.storage.config.changed]
+jobs:
+  - name: storage.records.cleanup
+tables: [storage_configs, storage_upload_records]
+config_section: storage
+scaling:
+  mode: stateless
+slo:
+  availability: 0.999
+  latency_p99_ms: 200

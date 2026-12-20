@@ -1,0 +1,15 @@
+# 下游扩展登记样例（见 docs/guide/downstream-development-rules.md §4.2）。
+# 下游禁止修改基座 contracts/namespaces.yaml；自己的模块登记在本文件（Registry 合并基座 + local）。
+# 下游按以下格式在 modules 下登记自己的模块（替换 yourmod）：
+#
+# modules:
+#   yourmod:
+#     prefix: yourmod
+#     owner: your-team
+#     keys: internal/modules/yourmod/api/keys
+#     rpc: internal/modules/yourmod/api/rpc
+#     events: internal/modules/yourmod/api/events
+
+version: 1
+
+modules: {}

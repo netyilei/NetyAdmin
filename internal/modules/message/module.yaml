@@ -1,0 +1,67 @@
+name: message
+kind: platform-service
+version: 2.0.0
+api_version: 1
+owner: platform-team
+depends_on: []
+optional_depends_on: [realtime]          # WS 推送经 realtime.Publisher（未启用时仅落库）
+ports:
+  - name: message.Sender
+    methods:
+      - name: Send
+      - name: SendInbox
+  - name: message.Templates
+    methods:
+      - name: Ensure
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 2
+  - name: message.Notice
+    methods:
+      - name: Create
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+  - name: message.Todo
+    methods:
+      - name: Create
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+      - name: Complete
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+      - name: Cancel
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+  - name: message.Chat
+    methods:
+      - name: EnsureDirect
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+      - name: SendMessage
+        idempotent: true
+        timeout: 2s
+        retryable: true
+        max_retries: 1
+events:
+  publishes: []
+  subscribes: []
+jobs:
+  - name: message.records.retry
+tables: [message_templates, message_send_records, message_inbox, message_notices, message_todos, message_chat_conversations, message_chat_members, message_chat_messages]
+config_section: message
+scaling:
+  mode: stateless
+slo:
+  availability: 0.999
+  latency_p99_ms: 100

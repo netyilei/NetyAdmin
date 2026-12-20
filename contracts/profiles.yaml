@@ -1,0 +1,56 @@
+# NetyAdmin V2 部署 Profile 预设
+# 规则见 docs/rules/capabilities.md
+# profile 只是默认值；deployment.yaml 可覆盖。
+
+version: 1
+
+profiles:
+  lean:
+    description: "最小管理端：登录/RBAC/配置/审计"
+    modules: [identity, rbac, configcenter, audit, scheduler, adminapi, ops]
+    capabilities:
+      - scheduler.worker
+
+  standard:
+    description: "标准后台：+ IPAC/存储/消息/内容/网关治理/任务（content 需 config content.enabled=true）"
+    modules: [identity, rbac, configcenter, audit, storage, message, content, gw, scheduler, adminapi, clientapi, ops]
+    capabilities:
+      - gateway.control
+      - gateway.observe
+      - gateway.quota
+      - gw.stats
+      - storage.upload
+      - storage.download
+      - message.send
+      - message.notice
+      - message.todo
+      - scheduler.worker
+
+  full:
+    description: "全量：+ users 演示/实时/WS/CDN（需 config users.enabled=true、realtime.enabled=true 且 content.enabled=true）"
+    modules: [identity, rbac, configcenter, audit, storage, message, content, users, realtime, gw, scheduler, adminapi, clientapi, ops]
+    capabilities:
+      - gateway.control
+      - gateway.observe
+      - gateway.quota
+      - gateway.ws
+      # cdn.* 四项=下游扩展预留（基座 modules 无 cdn——启用需下游自建 cdn 模块）
+      # - cdn.purge
+      # - cdn.preload
+      # - cdn.sign_url
+      # - storage.cdn
+      - message.send
+      - message.inbox
+      - message.notice
+      - message.todo
+      - message.chat
+      - gw.stats
+      - storage.upload
+      - storage.download
+      - realtime.core
+      - scheduler.worker
+
+  custom:
+    description: "空模板，由 deployment.yaml 显式列出"
+    modules: []
+    capabilities: []
